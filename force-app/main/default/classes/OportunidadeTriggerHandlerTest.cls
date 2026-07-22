@@ -88,4 +88,23 @@ private class OportunidadeTriggerHandlerTest {
         Integer total = [SELECT COUNT() FROM Task WHERE WhatId IN :vendas];
         Assert.areEqual(200, total, 'Deveria criar 1 tarefa para cada uma das 200 vendas');
     }
+
+    // VENDA GRANDE: valor alto -> tarefa urgente com prazo de 1 dia.
+    @isTest
+    static void escalonaVendaGrandeComTarefaUrgente() {
+        Opportunity venda = novaVenda('Venda grande', 'Prospecting');
+        venda.Amount = 250000;
+        insert venda;
+
+        Test.startTest();
+        venda.StageName = 'Closed Won';
+        update venda;
+        Test.stopTest();
+
+        Task t = [SELECT Subject, ActivityDate FROM Task WHERE WhatId = :venda.Id LIMIT 1];
+        Assert.areEqual('URGENTE: enviar contrato (venda grande)', t.Subject,
+            'Venda grande deveria gerar tarefa urgente');
+        Assert.areEqual(Date.today().addDays(1), t.ActivityDate,
+            'Venda grande deveria ter prazo de 1 dia');
+    }
 }

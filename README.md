@@ -16,6 +16,8 @@ Quando um vendedor fecha um negócio, alguém precisa lembrar de enviar o contra
 
 Um **Apex Trigger** no objeto `Opportunity` que detecta quando o estágio muda para **"Closed Won"** e cria automaticamente uma `Task` de follow-up, atribuída ao dono da venda, com prazo de 3 dias e prioridade alta.
 
+**Escalonamento por valor:** se a venda for grande (≥ R$ 100.000), a tarefa vira **urgente**, com prazo reduzido para 1 dia — lógica condicional de negócio.
+
 ## 🏗️ Arquitetura — Trigger Handler Pattern
 
 ```
@@ -48,8 +50,9 @@ Separar o trigger da lógica é a **boa prática exigida no mercado**: deixa o c
 | `naoCriaTarefaSeVendaNaoFechou` | Caso negativo: mudou de estágio mas não fechou → nenhuma tarefa |
 | `naoDuplicaTarefaSeJaEstavaGanha` | Anti-duplicidade: editar uma venda já ganha não cria tarefa nova |
 | `funcionaComMuitosRegistros` | Bulk: 200 vendas de uma vez → 200 tarefas, sem estourar limites |
+| `escalonaVendaGrandeComTarefaUrgente` | Venda ≥ R$ 100.000 → tarefa urgente com prazo de 1 dia |
 
-**Resultado:** 4/4 testes passando · **100% de cobertura** no trigger e no handler.
+**Resultado:** 5/5 testes passando · **100% de cobertura** no trigger e no handler.
 
 ## 🚀 Como rodar
 
